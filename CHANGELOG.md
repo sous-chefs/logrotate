@@ -5,6 +5,13 @@ This file is used to list changes made in each version of the logrotate cookbook
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [3.0.33](https://github.com/sous-chefs/logrotate/compare/v3.0.32...v3.0.33) (2026-12-08)
+
+
+### Bug Fixes
+
+* **ci:** grant PR title validation access ([d4f0cfb](https://github.com/sous-chefs/logrotate/commit/d4f0cfb3e768595a56983850b945a5d722da63a8))
+
 ## [3.0.32](https://github.com/sous-chefs/logrotate/compare/v3.0.31...v3.0.32) (2026-08-16)
 
 
