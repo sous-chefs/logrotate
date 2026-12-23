@@ -58,3 +58,20 @@ contain spaces. Leave it disabled for preformatted multi-path expressions.
 
 Parameters, scripts and nested rule keys accept symbols and strings. Set the
 `taboopat` parameter for a pattern of files to skip in included directories.
+
+## Rotation policies
+
+Both `parameters` and individual `paths` entries accept a string or an
+ordered array for `compressoptions`. Specifying `size` suppresses calendar
+intervals at the same level. The `minutes` interval must be a positive integer.
+
+Set `weekly` to a number in a path entry for a specific weekday (0 for Sunday
+through 6 for Saturday, or 7 for every seven days). Boolean values still work.
+On logrotate versions supporting `ignoreduplicates`, set it to true to ignore
+subsequent matches for the same file.
+
+```ruby
+logrotate_global 'defaults' do
+  paths('/var/log/worker.log' => { weekly: 1, ignoreduplicates: true, rotate: 4 })
+end
+```

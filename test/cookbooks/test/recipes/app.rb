@@ -59,3 +59,9 @@ logrotate_app 'tomcat-myapp-multi-script' do
     '/bin/kill -HUP `cat /var/run/rsyslogd.pid 2> /dev/null` 2> /dev/null || true',
   ]
 end
+
+logrotate_app 'worker' do
+  path '/var/log/worker.log'
+  size '20M'
+  compressoptions %w(-6 -n)
+end

@@ -60,3 +60,9 @@ end
 describe command('logrotate /etc/logrotate.conf') do
   its('exit_status') { should eq 0 }
 end
+
+describe file('/etc/logrotate.d/worker') do
+  its('content') { should include 'size 20M' }
+  its('content') { should include 'compressoptions -6 -n' }
+  its('content') { should_not include 'weekly' }
+end

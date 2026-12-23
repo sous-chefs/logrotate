@@ -91,7 +91,7 @@ action :enable do
     action :create
   end
 
-  parameters = handle_parameters(new_resource)
+  parameters = normalize_compression(handle_parameters(new_resource))
   selected_options = interval_options(new_resource.options, parameters)
   template "#{new_resource.base_dir}/#{new_resource.name}" do
     cookbook new_resource.cookbook
@@ -105,7 +105,7 @@ action :enable do
 
     variables(
       path: new_resource.path,
-      frequency: new_resource.minutes ? nil : new_resource.frequency,
+      frequency: new_resource.minutes || new_resource.size ? nil : new_resource.frequency,
       options: selected_options,
       scripts: handle_scripts(new_resource),
       parameters: parameters
