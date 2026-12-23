@@ -64,3 +64,18 @@ Check that the installed logrotate version supports the selected directives.
 
 The resource rejects empty path lists and blank entries and removes duplicate
 paths before quoting them. Duplicate options are also removed.
+
+## Size-based rotation and compression
+
+`size` selects rotation by file size and suppresses calendar intervals,
+including the default weekly schedule. Use `minsize` or `maxsize` to retain
+a calendar schedule. Pass `compressoptions` as a string or an ordered
+array of compressor arguments.
+
+```ruby
+logrotate_app 'worker' do
+  path '/var/log/worker.log'
+  size '20M'
+  compressoptions %w(-6 -n)
+end
+```
