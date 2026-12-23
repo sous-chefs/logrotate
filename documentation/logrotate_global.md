@@ -48,3 +48,13 @@ end
 ```
 
 See the logrotate(8) manual page of v3.9.2 or earlier for the list of available options.
+
+## Managing include files and path rules
+
+Set `include_default false` to omit the default /etc/logrotate.d include.
+Duplicate include entries are emitted only once, preserving the first occurrence.
+Use `quote_paths true` when each path key represents one file or glob that may
+contain spaces. Leave it disabled for preformatted multi-path expressions.
+
+Parameters, scripts and nested rule keys accept symbols and strings. Set the
+`taboopat` parameter for a pattern of files to skip in included directories.

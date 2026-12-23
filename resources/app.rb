@@ -23,7 +23,12 @@ unified_mode true
 include ::Logrotate::Cookbook::LogrotateHelpers
 
 property :path, [String, Array],
-          coerce: proc { |p| Array(p).sort.map { |path| path.to_s.inspect }.join(' ') }
+          coerce: proc { |p|
+            paths = Array(p).map(&:to_s)
+            raise ArgumentError, 'Supply at least one nonblank log path' if paths.empty? || paths.any? { |path| path.strip.empty? }
+
+            paths.uniq.sort.map(&:inspect).join(' ')
+          }
 
 property :frequency, String,
           default: 'weekly'
@@ -52,7 +57,9 @@ property :options, [String, Array],
 
 ::Logrotate::Cookbook::LogrotateHelpers::SCRIPTS.each { |script_name| property(script_name.to_sym, coerce: proc { |p| Array(p).join("\n    ") }) }
 
-::Logrotate::Cookbook::LogrotateHelpers::PARAMETERS.each { |configurable_name| property(configurable_name.to_sym) }
+property :minutes, Integer, callbacks: { 'must be positive' => :positive?.to_proc }
+
+(::Logrotate::Cookbook::LogrotateHelpers::PARAMETERS - %w(minutes taboopat)).each { |configurable_name| property(configurable_name.to_sym) }
 
 action_class do
   include ::Logrotate::Cookbook::LogrotateHelpers
@@ -62,7 +69,7 @@ action_class do
   end
 
   def handle_parameters(new_resource)
-    ::Logrotate::Cookbook::LogrotateHelpers::PARAMETERS.map do |parameter_name|
+    (::Logrotate::Cookbook::LogrotateHelpers::PARAMETERS - %w(taboopat)).map do |parameter_name|
       [ parameter_name, new_resource.send(parameter_name.to_sym) ] if new_resource.send(parameter_name.to_sym)
     end.compact.to_h
   end
@@ -84,6 +91,8 @@ action :enable do
     action :create
   end
 
+  parameters = handle_parameters(new_resource)
+  selected_options = interval_options(new_resource.options, parameters)
   template "#{new_resource.base_dir}/#{new_resource.name}" do
     cookbook new_resource.cookbook
     source new_resource.template_name
@@ -96,10 +105,10 @@ action :enable do
 
     variables(
       path: new_resource.path,
-      frequency: new_resource.frequency,
-      options: new_resource.options,
+      frequency: new_resource.minutes ? nil : new_resource.frequency,
+      options: selected_options,
       scripts: handle_scripts(new_resource),
-      parameters: handle_parameters(new_resource)
+      parameters: parameters
     )
 
     helpers(Logrotate::Cookbook::TemplateHelpers)
