@@ -21,14 +21,14 @@ module Logrotate
   module Cookbook
     module LogrotateHelpers
       OPTIONS ||= %w(compress copy copytruncate daily dateext
-                     dateyesterday delaycompress hourly ifempty mailfirst maillast
+                     datehourago dateyesterday delaycompress hourly ifempty mailfirst maillast
                      missingok monthly nocompress nocopy nocopytruncate nocreate nocreateolddir
                      nodelaycompress nodateext nomail nomissingok noolddir
                      nosharedscripts noshred notifempty renamecopy sharedscripts shred weekly
                      yearly).freeze
 
       PARAMETERS ||= %w(compresscmd uncompresscmd compressext compressoptions
-                        create createolddir dateformat include mail extension maxage minsize maxsize
+                        minage addextension minutes taboopat create createolddir dateformat include mail extension maxage minsize maxsize
                         rotate size shredcycles start tabooext su olddir).freeze
 
       SCRIPTS ||= %w(firstaction prerotate postrotate lastaction preremove).freeze
@@ -36,21 +36,28 @@ module Logrotate
       PARAMETERS_AND_OPTIONS_AND_SCRIPTS ||= PARAMETERS + OPTIONS + SCRIPTS
 
       def parameters_from(hash)
-        hash.sort.select { |k, _| PARAMETERS.include?(k) }.to_h
+        hash.transform_keys(&:to_s).sort.select { |k, _| PARAMETERS.include?(k) }.to_h
       end
 
       def options_from(values)
-        values.select { |k, v| OPTIONS.include?(k) && v || v.nil? }.map { |k, _| k }
+        return values.map(&:to_s).uniq if values.is_a?(Array)
+
+        values.transform_keys(&:to_s).select { |key, value| OPTIONS.include?(key) && (value || value.nil?) }.keys
+      end
+
+      def interval_options(options, parameters)
+        parameters.key?('minutes') ? options - %w(hourly daily weekly monthly yearly) : options
       end
 
       def paths_from(hash)
-        hash.sort.select { |k, _| !PARAMETERS_AND_OPTIONS_AND_SCRIPTS.include?(k) }.map do |path, config|
-          [path, { 'options' => options_from(config), 'parameters' => parameters_from(config), 'scripts' => scripts_from(config) }]
+        hash.transform_keys(&:to_s).sort.select { |k, _| !PARAMETERS_AND_OPTIONS_AND_SCRIPTS.include?(k) }.map do |path, config|
+          parameters = parameters_from(config).reject { |key, _| key == 'taboopat' }
+          [path, { 'options' => interval_options(options_from(config), parameters), 'parameters' => parameters, 'scripts' => scripts_from(config) }]
         end.to_h
       end
 
       def scripts_from(hash)
-        hash.sort.select { |k, _| SCRIPTS.include?(k) }.map do |script, lines|
+        hash.transform_keys(&:to_s).sort.select { |k, _| SCRIPTS.include?(k) }.map do |script, lines|
           [script, lines.respond_to?(:join) ? lines.join("\n") : lines]
         end.to_h
       end

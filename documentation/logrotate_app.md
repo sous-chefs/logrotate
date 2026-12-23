@@ -53,3 +53,14 @@ end
 ```
 
 See the logrotate(8) manual page of v3.9.2 or earlier for the list of available options.
+
+## Rotation controls
+
+Set `minage` to the minimum age in days and `addextension` to append a suffix to
+rotated files. Use `minutes` for a positive minute interval instead of the default
+weekly frequency. Schedule logrotate often enough to honour that interval.
+Use `datehourago` in options with `dateext` to label files with the previous hour.
+Check that the installed logrotate version supports the selected directives.
+
+The resource rejects empty path lists and blank entries and removes duplicate
+paths before quoting them. Duplicate options are also removed.

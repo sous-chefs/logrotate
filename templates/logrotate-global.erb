@@ -27,7 +27,9 @@ endscript
 <% end -%>
 
 # Includes
+<% if @include_default -%>
 include /etc/logrotate.d
+<% end -%>
 <% unless nil_or_empty?(@includes) %>
 
 <% @includes.each do |inc| -%>
@@ -38,7 +40,7 @@ include <%= inc %>
 
 # Paths
 <% @paths.each do |path, config| -%>
-<%= path %> {
+<%= @quote_paths ? path.inspect : path %> {
     <% unless nil_or_empty?(config['options']) %>
     # Options
     <% config['options'].each do |opt|-%>

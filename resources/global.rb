@@ -43,6 +43,9 @@ property :options, [String, Array],
           default: %w(weekly dateext),
           coerce: proc { |p| options_from(p.is_a?(Array) ? p : p.split) }
 
+property :include_default, [true, false], default: true
+property :quote_paths, [true, false], default: false
+
 property :includes, [String, Array],
           default: [],
           coerce: proc { |p| p.is_a?(Array) ? p : p.split }
@@ -71,8 +74,10 @@ action :create do
     sensitive new_resource.sensitive
 
     variables(
-      includes: new_resource.includes,
-      options: new_resource.options,
+      include_default: new_resource.include_default,
+      quote_paths: new_resource.quote_paths,
+      includes: new_resource.includes.uniq - (new_resource.include_default ? ['/etc/logrotate.d'] : []),
+      options: interval_options(new_resource.options, new_resource.parameters),
       parameters: new_resource.parameters,
       paths: new_resource.paths,
       scripts: new_resource.scripts
