@@ -5,6 +5,14 @@ This file is used to list changes made in each version of the logrotate cookbook
 Standardise files with files in sous-chefs/repo-management
 Standardise files with files in sous-chefs/repo-management
 
+## [3.1.0](https://github.com/sous-chefs/logrotate/compare/v3.0.33...v3.1.0) (2026-12-23)
+
+
+### Features
+
+* configure rotation days and compression arguments ([#235](https://github.com/sous-chefs/logrotate/issues/235)) ([be486e7](https://github.com/sous-chefs/logrotate/commit/be486e7379a418767813e7dd7d3f3991cdd3ea96))
+* expand rotation intervals, path handling and global include controls ([#233](https://github.com/sous-chefs/logrotate/issues/233)) ([c8afc79](https://github.com/sous-chefs/logrotate/commit/c8afc79b2780f9fdb4388e38d6c2801babe04cb4))
+
 ## [3.0.33](https://github.com/sous-chefs/logrotate/compare/v3.0.32...v3.0.33) (2026-12-21)
 
 
