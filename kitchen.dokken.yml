@@ -66,6 +66,11 @@ platforms:
       image: dokken/opensuse-leap-15
       pid_one_command: /usr/lib/systemd/systemd
 
+  - name: opensuse-leap-16
+    driver:
+      image: opensuse/leap:16.0
+      pid_one_command: /bin/sleep infinity
+
   - name: oraclelinux-8
     driver:
       image: dokken/oraclelinux-8
