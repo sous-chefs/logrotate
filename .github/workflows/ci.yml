@@ -42,7 +42,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v7
       - name: Install Workstation
-        uses: sous-chefs/.github/.github/actions/install-workstation@v9.0.4
+        uses: sous-chefs/.github/.github/actions/install-workstation@v9.0.5
       - name: Dokken
         uses: actionshub/test-kitchen@3.0.0
         env:
